@@ -34,5 +34,13 @@
   },
   "dev": {
     "subreddit": "wordsummit_dev"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "0 * * * *"
+      }
+    }
   }
 }

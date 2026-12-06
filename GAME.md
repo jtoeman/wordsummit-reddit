@@ -30,9 +30,16 @@ Redis is per installation (per subreddit). No personal data beyond the Reddit us
 |---|---|---|
 | `ws:v1:u:<userId>:d:<YYYY-MM-DD>` | JSON `{ v: 1, attempts, hard, won? }` for one player and one day. `won` is set only when the day is finished. | Step 1 |
 | `ws:v1:u:<userId>:hard` | `"1"` or `"0"`, the player's hard mode preference | Step 1 |
+| `ws:v1:u:<userId>:days` | Hash of finished days: field is the date, value is `"1"` (won) or `"0"` (lost). Stats and streaks are computed from it. | Step 2 |
+| `ws:v1:post:<YYYY-MM-DD>` | Id of the app's post for that day | Step 3 |
+| `ws:v1:postlock:<YYYY-MM-DD>` | Counter so two overlapping runs never both create a day's post | Step 3 |
 
 Signed-out players can play, but nothing is saved for them.
 
 ## Where the puzzle data lives
 
 `src/server/data/boards/YYYY-MM-DD.json` (one snapshot per day: board, target word, path) and `src/server/data/words.txt`. Both are bundled into the server code only. See the README for how to add more days.
+
+## The daily post
+
+A scheduled task (`daily-post` in `devvit.json`) runs every hour on the hour. The hour boundary lines up with midnight in New York, so the post for the new day appears at midnight ET, and a missed run is made up by the next one. It does nothing if the day's post already exists (checked in Redis, then by title in the newest posts). The post is titled `Wordsummit #{n}: {Weekday, Mon D}`, stores its date in `postData.dateKey`, and gets a pinned comment from the app. The moderator menu item "Create today's Wordsummit post" runs the same code, so it never makes a second post.

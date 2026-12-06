@@ -1,8 +1,12 @@
 // Runs the real server routes against an in-memory Redis. `npm run test:smoke`
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { context } from "@devvit/web/server";
+import { context, fake } from "@devvit/web/server";
 import { api } from "../src/server/routes/api";
+import { menu } from "../src/server/routes/menu";
+import { scheduler } from "../src/server/routes/scheduler";
+import { PINNED_COMMENT } from "../src/server/core/dailyPost";
+import { postTitleFor } from "../src/shared/game/dates";
 import { findPuzzle, todayKey } from "../src/server/core/puzzles";
 import { isAdjacent } from "../src/shared/game/adjacency";
 
@@ -87,4 +91,65 @@ test("signed-out players can play, and nothing is saved", async () => {
   const stats = await (await get("/stats")).json();
   assert.equal(stats.stats.played, 0);
   context.userId = "t2_tester";
+});
+
+const runJob = () => scheduler.request("/daily-post", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+const runMenu = () => menu.request("/post-create", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+
+test("the daily job creates today's post with its date, title and a pinned comment", async () => {
+  const res = await runJob();
+  assert.equal(res.status, 200);
+  assert.equal(fake.posts.length, 1);
+  assert.equal(fake.posts[0]!.title, postTitleFor(today));
+  assert.deepEqual(fake.posts[0]!.postData, { dateKey: today });
+  assert.equal(fake.comments.length, 1);
+  assert.equal(fake.comments[0]!.postId, fake.posts[0]!.id);
+  assert.equal(fake.comments[0]!.text, PINNED_COMMENT);
+  assert.equal(fake.comments[0]!.stickied, true);
+});
+
+test("running the job again, or the menu item, never makes a second post", async () => {
+  await runJob();
+  await runJob();
+  const res = await runMenu();
+  assert.equal(res.status, 200);
+  assert.equal(fake.posts.length, 1);
+});
+
+test("a post made before the index existed is found by its title", async () => {
+  // Wipe the Redis record by checking a different day that only exists as a post title.
+  const other = "2026-12-01";
+  fake.posts.push({ id: "t3_old", title: postTitleFor(other), postData: { dateKey: other } });
+  const { ensurePostFor } = await import("../src/server/core/dailyPost");
+  const result = await ensurePostFor(other);
+  assert.equal(result.status, "exists");
+  assert.equal(result.postId, "t3_old");
+  assert.equal(fake.posts.length, 2);
+});
+
+test("a failed pinned comment still leaves the post up", async () => {
+  fake.failComments = true;
+  const { ensurePostFor } = await import("../src/server/core/dailyPost");
+  const result = await ensurePostFor("2026-12-02");
+  fake.failComments = false;
+  assert.equal(result.status, "created");
+  assert.ok(fake.posts.some((p) => p.title === postTitleFor("2026-12-02")));
+});
+
+test("a failed post leaves the day open so the next run retries", async () => {
+  const { ensurePostFor } = await import("../src/server/core/dailyPost");
+  fake.failPosts = true;
+  await assert.rejects(() => ensurePostFor("2026-12-03"));
+  fake.failPosts = false;
+  const retry = await ensurePostFor("2026-12-03");
+  assert.equal(retry.status, "created");
+});
+
+test("an old post still opens its own day's board", async () => {
+  context.postData = { dateKey: "2026-12-01" };
+  const state = await (await get("/state")).json();
+  context.postData = undefined;
+  assert.equal(state.dateKey, "2026-12-01");
+  assert.equal(state.isToday, false);
+  assert.equal(state.todayKey, today);
 });
