@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "dateKey": "2026-10-09",
+  "board": [
+    [
+      {
+        "row": 0,
+        "col": 0,
+        "letter": "M",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "letter": "V",
+        "special": "DL"
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "letter": "L",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "letter": "E",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 1,
+        "col": 0,
+        "letter": "H",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "letter": "A",
+        "special": "DW"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "letter": "C",
+        "special": "DL"
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "letter": "G",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 2,
+        "col": 0,
+        "letter": "F",
+        "special": "DL"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "letter": "O",
+        "special": "TL"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "letter": "T",
+        "special": "DL"
+      }
+    ],
+    [
+      {
+        "row": 3,
+        "col": 0,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "letter": "O",
+        "special": "DL"
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "letter": "E",
+        "special": "DW"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "letter": "Y",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 4,
+        "col": 0,
+        "letter": "P",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "letter": "D",
+        "special": "TW"
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "letter": "R",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "letter": "T",
+        "special": null
+      }
+    ]
+  ],
+  "optimalWord": {
+    "word": "HAVENED",
+    "path": [
+      {
+        "row": 1,
+        "col": 0
+      },
+      {
+        "row": 1,
+        "col": 1
+      },
+      {
+        "row": 0,
+        "col": 2
+      },
+      {
+        "row": 1,
+        "col": 2
+      },
+      {
+        "row": 2,
+        "col": 3
+      },
+      {
+        "row": 3,
+        "col": 3
+      },
+      {
+        "row": 4,
+        "col": 2
+      }
+    ],
+    "score": 216
+  }
+}

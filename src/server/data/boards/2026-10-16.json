@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "dateKey": "2026-10-16",
+  "board": [
+    [
+      {
+        "row": 0,
+        "col": 0,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "letter": "B",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "letter": "W",
+        "special": "DL"
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "letter": "S",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "letter": "R",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 1,
+        "col": 0,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "letter": "O",
+        "special": "DW"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "letter": "D",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "letter": "S",
+        "special": "DL"
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "letter": "Q",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 2,
+        "col": 0,
+        "letter": "U",
+        "special": "DL"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "letter": "F",
+        "special": "TL"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "letter": "T",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "letter": "O",
+        "special": "DL"
+      }
+    ],
+    [
+      {
+        "row": 3,
+        "col": 0,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "letter": "O",
+        "special": "DL"
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "letter": "E",
+        "special": "DW"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "letter": "V",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 4,
+        "col": 0,
+        "letter": "O",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "letter": "L",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "letter": "E",
+        "special": "TW"
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "letter": "D",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "letter": "L",
+        "special": null
+      }
+    ]
+  ],
+  "optimalWord": {
+    "word": "OFTEN",
+    "path": [
+      {
+        "row": 1,
+        "col": 1
+      },
+      {
+        "row": 2,
+        "col": 2
+      },
+      {
+        "row": 2,
+        "col": 3
+      },
+      {
+        "row": 3,
+        "col": 3
+      },
+      {
+        "row": 3,
+        "col": 2
+      }
+    ],
+    "score": 64
+  }
+}

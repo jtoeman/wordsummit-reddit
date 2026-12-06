@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "dateKey": "2026-11-15",
+  "board": [
+    [
+      {
+        "row": 0,
+        "col": 0,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "letter": "D",
+        "special": "DL"
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "letter": "R",
+        "special": "DL"
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "letter": "K",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 1,
+        "col": 0,
+        "letter": "B",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "letter": "X",
+        "special": "TW"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "letter": "C",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "letter": "E",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 2,
+        "col": 0,
+        "letter": "T",
+        "special": "TL"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "letter": "O",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "letter": "I",
+        "special": "DW"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "letter": "E",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 3,
+        "col": 0,
+        "letter": "P",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "letter": "O",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "letter": "R",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "letter": "D",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 4,
+        "col": 0,
+        "letter": "A",
+        "special": "TL"
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "letter": "L",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "letter": "Y",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "letter": "F",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "letter": "O",
+        "special": null
+      }
+    ]
+  ],
+  "optimalWord": {
+    "word": "TOXIC",
+    "path": [
+      {
+        "row": 2,
+        "col": 0
+      },
+      {
+        "row": 2,
+        "col": 1
+      },
+      {
+        "row": 1,
+        "col": 1
+      },
+      {
+        "row": 2,
+        "col": 2
+      },
+      {
+        "row": 1,
+        "col": 3
+      }
+    ],
+    "score": 96
+  }
+}

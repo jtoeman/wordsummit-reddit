@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "dateKey": "2026-10-29",
+  "board": [
+    [
+      {
+        "row": 0,
+        "col": 0,
+        "letter": "J",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "letter": "C",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "letter": "X",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "letter": "L",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 1,
+        "col": 0,
+        "letter": "O",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "letter": "O",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "letter": "T",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 2,
+        "col": 0,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "letter": "Y",
+        "special": "TL"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "letter": "I",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "letter": "T",
+        "special": "DL"
+      }
+    ],
+    [
+      {
+        "row": 3,
+        "col": 0,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "letter": "H",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "letter": "G",
+        "special": "TW"
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "letter": "E",
+        "special": "DL"
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "letter": "I",
+        "special": "DW"
+      }
+    ],
+    [
+      {
+        "row": 4,
+        "col": 0,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "letter": "I",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "letter": "M",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "letter": "R",
+        "special": null
+      }
+    ]
+  ],
+  "optimalWord": {
+    "word": "GAYER",
+    "path": [
+      {
+        "row": 3,
+        "col": 2
+      },
+      {
+        "row": 2,
+        "col": 1
+      },
+      {
+        "row": 2,
+        "col": 2
+      },
+      {
+        "row": 3,
+        "col": 3
+      },
+      {
+        "row": 4,
+        "col": 4
+      }
+    ],
+    "score": 54
+  }
+}

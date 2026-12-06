@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "dateKey": "2026-11-26",
+  "board": [
+    [
+      {
+        "row": 0,
+        "col": 0,
+        "letter": "P",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "letter": "O",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "letter": "E",
+        "special": "DW"
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "letter": "W",
+        "special": "TL"
+      }
+    ],
+    [
+      {
+        "row": 1,
+        "col": 0,
+        "letter": "A",
+        "special": "DL"
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "letter": "Q",
+        "special": "DL"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "letter": "O",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "letter": "I",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "letter": "I",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 2,
+        "col": 0,
+        "letter": "C",
+        "special": "TW"
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "letter": "A",
+        "special": "DL"
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "letter": "U",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "letter": "P",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "letter": "R",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 3,
+        "col": 0,
+        "letter": "B",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "letter": "I",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "letter": "T",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "letter": "B",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "letter": "X",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 4,
+        "col": 0,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "letter": "T",
+        "special": "TL"
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "letter": "U",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "letter": "E",
+        "special": null
+      }
+    ]
+  ],
+  "optimalWord": {
+    "word": "AQUATIC",
+    "path": [
+      {
+        "row": 1,
+        "col": 0
+      },
+      {
+        "row": 1,
+        "col": 1
+      },
+      {
+        "row": 2,
+        "col": 1
+      },
+      {
+        "row": 3,
+        "col": 2
+      },
+      {
+        "row": 3,
+        "col": 1
+      },
+      {
+        "row": 2,
+        "col": 0
+      }
+    ],
+    "score": 87
+  }
+}

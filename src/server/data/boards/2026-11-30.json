@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "dateKey": "2026-11-30",
+  "board": [
+    [
+      {
+        "row": 0,
+        "col": 0,
+        "letter": "R",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "letter": "F",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "letter": "V",
+        "special": null
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "letter": "I",
+        "special": "TW"
+      }
+    ],
+    [
+      {
+        "row": 1,
+        "col": 0,
+        "letter": "D",
+        "special": "TL"
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "letter": "I",
+        "special": "DL"
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "letter": "R",
+        "special": null
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "letter": "P",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 2,
+        "col": 0,
+        "letter": "I",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "letter": "E",
+        "special": "DL"
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "letter": "E",
+        "special": "DW"
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "letter": "I",
+        "special": null
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "letter": "A",
+        "special": "TW"
+      }
+    ],
+    [
+      {
+        "row": 3,
+        "col": 0,
+        "letter": "U",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "letter": "S",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "letter": "E",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "letter": "A",
+        "special": null
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "letter": "L",
+        "special": null
+      }
+    ],
+    [
+      {
+        "row": 4,
+        "col": 0,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "letter": "K",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "letter": "H",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "letter": "N",
+        "special": null
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "letter": "A",
+        "special": null
+      }
+    ]
+  ],
+  "optimalWord": {
+    "word": "ALIENED",
+    "path": [
+      {
+        "row": 2,
+        "col": 4
+      },
+      {
+        "row": 3,
+        "col": 4
+      },
+      {
+        "row": 2,
+        "col": 3
+      },
+      {
+        "row": 2,
+        "col": 2
+      },
+      {
+        "row": 1,
+        "col": 2
+      },
+      {
+        "row": 2,
+        "col": 1
+      },
+      {
+        "row": 1,
+        "col": 0
+      }
+    ],
+    "score": 78
+  }
+}
