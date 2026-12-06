@@ -42,5 +42,15 @@
         "cron": "0 * * * *"
       }
     }
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": [
+        "SUBMIT_COMMENT"
+      ]
+    }
   }
 }

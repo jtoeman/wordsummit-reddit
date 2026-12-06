@@ -6,6 +6,8 @@ import { LETTER_VALUES } from "../../shared/game/scoring";
 import { buildResultText } from "../../shared/game/shareText";
 import type { PersonalStats } from "../../shared/game/stats";
 import { StatsBlock } from "./StatsBlock";
+import { Leaderboard } from "./Leaderboard";
+import { postResult } from "../lib/api";
 
 type ResultModalProps = {
   phase: Phase;
@@ -14,6 +16,7 @@ type ResultModalProps = {
   attempts: AttemptResult[];
   board: Board;
   puzzleNumber: number;
+  dateKey: string;
   hard: boolean;
   stats: PersonalStats | null;
   signedIn: boolean;
@@ -40,7 +43,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzleNumber, hard, stats, signedIn, onOpenArchive, onOpenToday, onDismiss }: ResultModalProps) {
+export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzleNumber, dateKey, hard, stats, signedIn, onOpenArchive, onOpenToday, onDismiss }: ResultModalProps) {
   const [copied, setCopied] = useState(false);
   const won = phase === "won";
   const bestScore = bestAttempt?.score ?? 0;
@@ -52,15 +55,36 @@ export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzl
     return { letter: tile.letter, special: tile.special };
   });
 
-  async function handleCopy() {
+  const [posting, setPosting] = useState(false);
+  const [posted, setPosted] = useState(false);
+
+  async function copyResult() {
     const text = buildResultText({ puzzleNumber, attempts, hard, bestScore, maxScore: reveal.score, won });
     const ok = await copyText(text);
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-      void showToast("Result copied. Paste it in the comments inside spoiler tags.");
+      void showToast("Result copied. Paste it in the comments.");
     } else {
       void showToast("Could not copy. Try again.");
+    }
+  }
+
+  async function handlePost() {
+    setPosting(true);
+    try {
+      const res = await postResult(dateKey);
+      if (res.status === "posted" || res.status === "already") {
+        setPosted(true);
+        void showToast(res.message);
+      } else {
+        void showToast(res.message);
+        if (res.status === "fallback") await copyResult();
+      }
+    } catch {
+      void showToast("Could not post. Copy it instead.");
+    } finally {
+      setPosting(false);
     }
   }
 
@@ -132,13 +156,32 @@ export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzl
           )}
         </div>
 
+        {signedIn && (
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => void handlePost()}
+              disabled={posting || posted}
+              className="w-full min-h-12 py-3 rounded-xl bg-amber-500 text-stone-900 font-bold text-lg hover:bg-amber-400 disabled:opacity-60 transition-colors"
+            >
+              {posted ? "Posted!" : posting ? "Posting..." : "Post my result"}
+            </button>
+            <p className="text-stone-200 text-xs text-center">
+              This adds a comment from your account with your score and colors. It does not include the answer.
+            </p>
+          </div>
+        )}
         <button
           type="button"
-          onClick={() => void handleCopy()}
-          className="w-full min-h-12 py-3 rounded-xl bg-amber-500 text-stone-900 font-bold text-lg hover:bg-amber-400 transition-colors"
+          onClick={() => void copyResult()}
+          className="w-full min-h-11 py-2 rounded-xl bg-stone-700 text-stone-100 font-semibold hover:bg-stone-600 transition-colors"
         >
           {copied ? "Copied!" : "Copy my result"}
         </button>
+
+        <div className="border-t border-stone-700 pt-3">
+          <Leaderboard dateKey={dateKey} />
+        </div>
 
         {stats && (
           <div className="border-t border-stone-700 pt-3">

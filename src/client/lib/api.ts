@@ -1,7 +1,10 @@
 import type {
   ArchiveResponse,
   ErrorResponse,
+  FlairResponse,
   HardRequest,
+  LeaderboardResponse,
+  PostResultResponse,
   StateResponse,
   StatsResponse,
   SubmitRequest,
@@ -46,4 +49,26 @@ export async function fetchStats(): Promise<StatsResponse> {
 
 export async function fetchArchive(): Promise<ArchiveResponse> {
   return readJson<ArchiveResponse>(await fetch("/api/archive"));
+}
+
+export async function fetchLeaderboard(dateKey: string): Promise<LeaderboardResponse> {
+  return readJson<LeaderboardResponse>(await fetch(`/api/leaderboard?date=${encodeURIComponent(dateKey)}`));
+}
+
+export async function postResult(dateKey: string): Promise<PostResultResponse> {
+  const res = await fetch("/api/post-result", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dateKey }),
+  });
+  return readJson<PostResultResponse>(res);
+}
+
+export async function postFlair(enabled: boolean): Promise<FlairResponse> {
+  const res = await fetch("/api/flair", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ enabled }),
+  });
+  return readJson<FlairResponse>(res);
 }

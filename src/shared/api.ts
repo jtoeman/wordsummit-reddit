@@ -53,6 +53,7 @@ export type StatsResponse = {
   type: "stats";
   signedIn: boolean;
   stats: PersonalStats;
+  flairOn: boolean;
 };
 
 export type ArchiveDay = {
@@ -68,4 +69,39 @@ export type ArchiveResponse = {
   signedIn: boolean;
   days: ArchiveDay[]; // newest first
   stats: PersonalStats;
+};
+
+export type LeaderboardEntry = {
+  rank: number;
+  username: string;
+  score: number;
+  tries: number;
+};
+
+export type LeaderboardResponse = {
+  type: "leaderboard";
+  dateKey: string;
+  // true until the player has finished this board (the top score would give the answer away)
+  locked: boolean;
+  total: number;
+  entries: LeaderboardEntry[]; // top 10
+  you: LeaderboardEntry | null;
+};
+
+export type PostResultRequest = { dateKey: string };
+
+export type PostResultResponse = {
+  type: "post-result";
+  // fallback: the comment could not be made from the player's account, so copy instead
+  status: "posted" | "already" | "no-post" | "fallback";
+  message: string;
+};
+
+export type FlairRequest = { enabled: boolean };
+
+export type FlairResponse = {
+  type: "flair";
+  enabled: boolean;
+  ok: boolean;
+  message: string;
 };

@@ -15,7 +15,7 @@ export type EnsureResult = { status: "created" | "exists"; postId: string | null
 
 // Looks for a post this app already made for the day: first in Redis, then by title in
 // the newest posts (which also finds posts made before this index existed).
-async function findExisting(dateKey: string): Promise<string | null> {
+export async function findExisting(dateKey: string): Promise<string | null> {
   const known = await redis.get(postKey(dateKey));
   if (known) return known;
 

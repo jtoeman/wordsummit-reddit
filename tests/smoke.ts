@@ -7,6 +7,7 @@ import { menu } from "../src/server/routes/menu";
 import { scheduler } from "../src/server/routes/scheduler";
 import { PINNED_COMMENT } from "../src/server/core/dailyPost";
 import { postTitleFor } from "../src/shared/game/dates";
+import { packScore, unpackScore } from "../src/server/core/leaderboard";
 import { findPuzzle, todayKey } from "../src/server/core/puzzles";
 import { isAdjacent } from "../src/shared/game/adjacency";
 
@@ -152,4 +153,102 @@ test("an old post still opens its own day's board", async () => {
   assert.equal(state.dateKey, "2026-12-01");
   assert.equal(state.isToday, false);
   assert.equal(state.todayKey, today);
+});
+
+test("leaderboard scores sort by points, then fewer tries, then earlier finish", () => {
+  const t = Date.UTC(2026, 11, 6, 12);
+  assert.ok(packScore(60, 5, t) > packScore(54, 1, t));
+  assert.ok(packScore(60, 2, t + 10_000) > packScore(60, 3, t));
+  assert.ok(packScore(60, 3, t) > packScore(60, 3, t + 1000));
+  assert.deepEqual(unpackScore(packScore(342, 4, t)), { score: 342, tries: 4 });
+});
+
+test("the finished player appears on the leaderboard with their rank", async () => {
+  const lb = await (await get(`/leaderboard?date=${today}`)).json();
+  assert.equal(lb.locked, false);
+  assert.equal(lb.total, 1);
+  assert.equal(lb.entries[0].username, "tester");
+  assert.equal(lb.entries[0].score, target.score);
+  assert.equal(lb.you.rank, 1);
+});
+
+test("the leaderboard stays locked until the player finishes, and for signed-out players", async () => {
+  context.userId = "t2_newbie";
+  context.username = "newbie";
+  let lb = await (await get(`/leaderboard?date=${today}`)).json();
+  assert.equal(lb.locked, true);
+  assert.deepEqual(lb.entries, []);
+  context.userId = undefined;
+  context.username = undefined;
+  lb = await (await get(`/leaderboard?date=${today}`)).json();
+  assert.equal(lb.locked, true);
+  context.userId = "t2_tester";
+  context.username = "tester";
+});
+
+test("a second finisher is ranked below, ties go to fewer tries", async () => {
+  context.userId = "t2_second";
+  context.username = "second";
+  // A wrong-but-valid first try is not needed: finishing in one try with the top score ties on points.
+  // Slower finish (later time) must rank below the first player.
+  await new Promise((r) => setTimeout(r, 1100));
+  await post("/submit", { dateKey: today, path: target.path, hard: false });
+  const lb = await (await get(`/leaderboard?date=${today}`)).json();
+  assert.equal(lb.total, 2);
+  assert.deepEqual(lb.entries.map((e: { username: string }) => e.username), ["tester", "second"]);
+  assert.equal(lb.you.rank, 2);
+  context.userId = "t2_tester";
+  context.username = "tester";
+});
+
+const postResultCall = () => post("/post-result", { dateKey: today });
+
+test("post my result comments from the player's account, once, with no answer in it", async () => {
+  const before = fake.comments.length;
+  const res = await (await postResultCall()).json();
+  assert.equal(res.status, "posted");
+  assert.equal(fake.comments.length, before + 1);
+  const text = fake.comments[fake.comments.length - 1]!.text;
+  assert.ok(text.startsWith(`Wordsummit #`));
+  assert.ok(text.includes("🟩"));
+  assert.ok(!text.includes(target.word));
+  assert.ok(!text.includes("http"));
+  const again = await (await postResultCall()).json();
+  assert.equal(again.status, "already");
+  assert.equal(fake.comments.length, before + 1);
+});
+
+test("if Reddit would post it as the app, the comment is removed and the client copies instead", async () => {
+  context.userId = "t2_second";
+  context.username = "second";
+  fake.commentAuthor = "wordsummit-app";
+  const res = await (await postResultCall()).json();
+  fake.commentAuthor = undefined;
+  assert.equal(res.status, "fallback");
+  assert.equal(fake.deletedComments.length, 1);
+  context.userId = "t2_tester";
+  context.username = "tester";
+});
+
+test("post my result is refused before the board is finished", async () => {
+  context.userId = "t2_newbie";
+  context.username = "newbie";
+  const res = await postResultCall();
+  assert.equal(res.status, 409);
+  context.userId = "t2_tester";
+  context.username = "tester";
+});
+
+test("streak flair is opt-in, and a refusal leaves it off", async () => {
+  fake.failFlair = true;
+  const refused = await (await post("/flair", { enabled: true })).json();
+  assert.equal(refused.ok, false);
+  assert.equal((await (await get("/stats")).json()).flairOn, false);
+  fake.failFlair = false;
+  const on = await (await post("/flair", { enabled: true })).json();
+  assert.equal(on.ok, true);
+  assert.equal(fake.flairs.at(-1)?.text, "🔥 1");
+  assert.equal((await (await get("/stats")).json()).flairOn, true);
+  const off = await (await post("/flair", { enabled: false })).json();
+  assert.equal(off.enabled, false);
 });

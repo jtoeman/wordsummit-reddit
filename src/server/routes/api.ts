@@ -3,8 +3,13 @@ import { context, reddit } from "@devvit/web/server";
 import type {
   ArchiveResponse,
   ErrorResponse,
+  FlairRequest,
+  FlairResponse,
   HardRequest,
+  LeaderboardResponse,
   Phase,
+  PostResultRequest,
+  PostResultResponse,
   StateResponse,
   StatsResponse,
   SubmitRequest,
@@ -21,14 +26,22 @@ import { BUILD_LABEL } from "../../shared/build";
 import { isValidWord } from "../core/dictionary";
 import { findPuzzle, playableDates, todayKey } from "../core/puzzles";
 import { computeStats } from "../../shared/game/stats";
+import { buildResultText } from "../../shared/game/shareText";
+import { findExisting } from "../core/dailyPost";
+import { setStreakFlair } from "../core/flair";
+import { loadLeaderboard, recordScore } from "../core/leaderboard";
 import {
   currentUserId,
   loadDay,
   loadFinished,
+  loadFlairPref,
   loadHardPref,
+  loadPostedComment,
   recordFinished,
   saveDay,
+  saveFlairPref,
   saveHardPref,
+  savePostedComment,
 } from "../core/saved";
 import type { SavedDay } from "../core/saved";
 
@@ -47,6 +60,14 @@ function phaseOf(saved: Pick<SavedDay, "attempts" | "won"> | null): Phase {
 
 function hintFor(attemptCount: number, target: ScoredWord): TilePosition | null {
   return attemptCount >= HINT_TILE_AFTER_ATTEMPT ? (target.path[0] ?? null) : null;
+}
+
+async function currentUsername(): Promise<string | null> {
+  return context.username ?? (await reddit.getCurrentUsername()) ?? null;
+}
+
+function bestScoreOf(attempts: AttemptResult[]): number {
+  return attempts.reduce((best, a) => Math.max(best, a.score), 0);
 }
 
 // Which day this request is about: an explicit date (archive), else the day
@@ -74,7 +95,10 @@ api.get("/state", async (c) => {
   const attempts = saved?.attempts ?? [];
 
   // Keep the finished-days index in step with the day saves (covers days finished before it existed).
-  if (userId && phase !== "playing") await recordFinished(userId, dateKey, phase === "won");
+  if (userId && phase !== "playing") {
+    await recordFinished(userId, dateKey, phase === "won");
+    if (username) await recordScore(username, dateKey, bestScoreOf(attempts), attempts.length);
+  }
 
   return c.json<StateResponse>({
     type: "state",
@@ -177,7 +201,17 @@ api.post("/submit", async (c) => {
     const next: SavedDay = { v: 1, attempts: [...(saved?.attempts ?? []), attempt], hard };
     if (concluded) next.won = won;
     await saveDay(userId, body.dateKey, next);
-    if (concluded) await recordFinished(userId, body.dateKey, won);
+    if (concluded) {
+      await recordFinished(userId, body.dateKey, won);
+      const username = await currentUsername();
+      if (username) {
+        const all = [...(saved?.attempts ?? []), attempt];
+        await recordScore(username, body.dateKey, bestScoreOf(all), all.length);
+        if (await loadFlairPref(userId)) {
+          await setStreakFlair(username, computeStats(await loadFinished(userId), todayKey()));
+        }
+      }
+    }
   }
 
   return c.json<SubmitResponse>({
@@ -204,6 +238,7 @@ api.get("/stats", async (c) => {
     type: "stats",
     signedIn: Boolean(userId),
     stats: computeStats(outcomes, todayKey()),
+    flairOn: userId ? await loadFlairPref(userId) : false,
   });
 });
 
@@ -221,4 +256,91 @@ api.get("/archive", async (c) => {
     }),
     stats: computeStats(outcomes, todayKey()),
   });
+});
+
+// Top 10 and the player's own rank. Only players who have finished the day can see it:
+// the top score would otherwise hint at the answer.
+api.get("/leaderboard", async (c) => {
+  const dateKey = requestedDate(c.req.query("date"));
+  const found = findPuzzle(dateKey);
+  if (!found.ok) return c.json(fail(found.message), 404);
+
+  const userId = currentUserId();
+  const saved = userId ? await loadDay(userId, dateKey) : null;
+  if (!userId || phaseOf(saved) === "playing") {
+    return c.json<LeaderboardResponse>({ type: "leaderboard", dateKey, locked: true, total: 0, entries: [], you: null });
+  }
+  return c.json<LeaderboardResponse>(await loadLeaderboard(dateKey, await currentUsername()));
+});
+
+// Posts the player's spoiler-free result as a comment on that day's post, from their own
+// account. If Reddit would post it as the app instead, it is removed and the client copies.
+api.post("/post-result", async (c) => {
+  const body = await c.req.json<PostResultRequest>().catch(() => null);
+  if (!body) return c.json(fail("Bad request."), 400);
+
+  const found = findPuzzle(body.dateKey);
+  if (!found.ok) return c.json(fail(found.message), 404);
+
+  const userId = currentUserId();
+  const username = await currentUsername();
+  const saved = userId ? await loadDay(userId, body.dateKey) : null;
+  if (!userId || !username || !saved || phaseOf(saved) === "playing") {
+    return c.json(fail("Finish the board first."), 409);
+  }
+
+  const reply = (status: PostResultResponse["status"], message: string) =>
+    c.json<PostResultResponse>({ type: "post-result", status, message });
+
+  if (await loadPostedComment(userId, body.dateKey)) return reply("already", "You already posted your result for this board.");
+
+  const postId = await findExisting(body.dateKey);
+  if (!postId) return reply("no-post", "There is no post for this board to comment on.");
+
+  const text = buildResultText({
+    puzzleNumber: puzzleNumberFor(body.dateKey),
+    attempts: saved.attempts,
+    hard: saved.hard,
+    bestScore: bestScoreOf(saved.attempts),
+    maxScore: found.snapshot.optimalWord.score,
+    won: saved.won === true,
+  })
+    .split("\n")
+    .map((line) => (line ? `${line}  ` : line))
+    .join("\n");
+
+  try {
+    const comment = await reddit.submitComment({ id: postId as `t3_${string}`, text, runAs: "USER" });
+    if (comment.authorName.toLowerCase() !== username.toLowerCase()) {
+      await comment.delete().catch(() => undefined);
+      return reply("fallback", "Reddit would not post it from your account yet. Copy it instead.");
+    }
+    await savePostedComment(userId, body.dateKey, comment.id);
+    return reply("posted", "Posted to the comments.");
+  } catch (error) {
+    console.error(`Could not post a result comment: ${error}`);
+    return reply("fallback", "Could not post it from your account. Copy it instead.");
+  }
+});
+
+// Opt-in: show the player's streak as their flair in this community.
+api.post("/flair", async (c) => {
+  const body = await c.req.json<FlairRequest>().catch(() => null);
+  const userId = currentUserId();
+  const username = await currentUsername();
+  if (!body || !userId || !username) return c.json(fail("Log in to Reddit first."), 409);
+
+  const reply = (enabled: boolean, ok: boolean, message: string) =>
+    c.json<FlairResponse>({ type: "flair", enabled, ok, message });
+
+  if (!body.enabled) {
+    await saveFlairPref(userId, false);
+    return reply(false, true, "Flair is off.");
+  }
+  const stats = computeStats(await loadFinished(userId), todayKey());
+  if (await setStreakFlair(username, stats)) {
+    await saveFlairPref(userId, true);
+    return reply(true, true, "Your streak is now your flair here.");
+  }
+  return reply(false, false, "This community does not allow the app to set flair.");
 });

@@ -189,6 +189,7 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
           attempts={attempts}
           board={board}
           puzzleNumber={info.puzzleNumber}
+          dateKey={info.dateKey}
           hard={game.hard}
           stats={stats}
           signedIn={info.signedIn}
