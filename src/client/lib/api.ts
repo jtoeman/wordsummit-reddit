@@ -1,7 +1,9 @@
 import type {
+  ArchiveResponse,
   ErrorResponse,
   HardRequest,
   StateResponse,
+  StatsResponse,
   SubmitRequest,
   SubmitResponse,
 } from "../../shared/api";
@@ -36,4 +38,12 @@ export async function postHard(value: boolean): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+export async function fetchStats(): Promise<StatsResponse> {
+  return readJson<StatsResponse>(await fetch("/api/stats"));
+}
+
+export async function fetchArchive(): Promise<ArchiveResponse> {
+  return readJson<ArchiveResponse>(await fetch("/api/archive"));
 }

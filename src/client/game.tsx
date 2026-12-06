@@ -1,6 +1,6 @@
 import "./index.css";
 
-import { StrictMode, useState } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useGame } from "./hooks/useGame";
 import { BoardGrid } from "./components/BoardGrid";
@@ -9,12 +9,57 @@ import { AttemptHistory } from "./components/AttemptHistory";
 import { HardModeToggle } from "./components/HardModeToggle";
 import { HelpModal } from "./components/HelpModal";
 import { ResultModal } from "./components/ResultModal";
+import { StatsModal } from "./components/StatsModal";
+import { ArchivePage } from "./components/ArchivePage";
+import { fetchStats } from "./lib/api";
+import type { PersonalStats } from "../shared/game/stats";
 
+type View = { kind: "game"; dateKey?: string } | { kind: "archive" };
+
+// No URLs inside a post, so the app keeps its own view. dateKey undefined = the day this post is for.
 export const App = () => {
-  const game = useGame();
+  const [view, setView] = useState<View>({ kind: "game" });
+
+  if (view.kind === "archive") {
+    return <ArchivePage onPlay={(dateKey) => setView({ kind: "game", dateKey })} onBack={() => setView({ kind: "game" })} />;
+  }
+
+  return (
+    <GameView
+      key={view.dateKey ?? "post"}
+      dateKey={view.dateKey}
+      onOpenArchive={() => setView({ kind: "archive" })}
+      onOpenDate={(dateKey) => setView({ kind: "game", dateKey })}
+    />
+  );
+};
+
+type GameViewProps = {
+  dateKey: string | undefined;
+  onOpenArchive: () => void;
+  onOpenDate: (dateKey: string) => void;
+};
+
+const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
+  const game = useGame(dateKey);
   const { info, board, phase, reveal, attempts } = game;
   const [resultDismissed, setResultDismissed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [stats, setStats] = useState<PersonalStats | null>(null);
+  const finishedNow = phase !== "playing";
+
+  // Fresh stats and streak whenever a board is finished.
+  useEffect(() => {
+    if (!finishedNow) return;
+    let cancelled = false;
+    fetchStats()
+      .then((r) => !cancelled && setStats(r.stats))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [finishedNow]);
 
   if (game.loadError) {
     return (
@@ -29,12 +74,13 @@ export const App = () => {
     return (
       <div className="min-h-dvh bg-stone-900 flex flex-col items-center justify-center gap-4 px-4">
         <div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin" />
-        <p className="text-stone-200 text-sm" role="status">Loading today's board...</p>
+        <p className="text-stone-200 text-sm" role="status">Loading the board...</p>
       </div>
     );
   }
 
-  const finished = phase !== "playing";
+  const finished = finishedNow;
+  const notToday = info.dateKey !== info.todayKey;
   const hideMax = game.hard && !finished;
 
   return (
@@ -105,8 +151,34 @@ export const App = () => {
           >
             How to play
           </button>
-          <span className="text-stone-300 text-xs">build {info.build}</span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setStatsOpen(true)}
+              className="min-h-11 px-3 rounded-lg bg-stone-700 text-stone-100 text-sm font-semibold hover:bg-stone-600 transition-colors"
+            >
+              Stats
+            </button>
+            <button
+              type="button"
+              onClick={onOpenArchive}
+              className="min-h-11 px-3 rounded-lg bg-stone-700 text-stone-100 text-sm font-semibold hover:bg-stone-600 transition-colors"
+            >
+              Archive
+            </button>
+          </div>
         </div>
+
+        {notToday && (
+          <button
+            type="button"
+            onClick={() => onOpenDate(info.todayKey)}
+            className="min-h-11 px-3 rounded-lg bg-amber-500 text-stone-900 font-bold hover:bg-amber-400 transition-colors"
+          >
+            Open today's board
+          </button>
+        )}
+        <p className="text-stone-300 text-xs text-center">build {info.build}</p>
       </div>
 
       {finished && reveal && !resultDismissed && (
@@ -118,9 +190,15 @@ export const App = () => {
           board={board}
           puzzleNumber={info.puzzleNumber}
           hard={game.hard}
+          stats={stats}
+          signedIn={info.signedIn}
+          onOpenArchive={onOpenArchive}
+          onOpenToday={notToday ? () => onOpenDate(info.todayKey) : null}
           onDismiss={() => setResultDismissed(true)}
         />
       )}
+
+      {statsOpen && <StatsModal onDismiss={() => setStatsOpen(false)} />}
 
       {helpOpen && <HelpModal onDismiss={() => setHelpOpen(false)} />}
     </div>

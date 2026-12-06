@@ -1,4 +1,5 @@
 import type { AttemptResult, Board, Path, ScoredWord, TilePosition } from "./game/types";
+import type { PersonalStats } from "./game/stats";
 
 export type Phase = "playing" | "won" | "lost";
 
@@ -47,3 +48,24 @@ export type SubmitResponse =
 export type HardRequest = { value: boolean };
 
 export type ErrorResponse = { type: "error"; message: string };
+
+export type StatsResponse = {
+  type: "stats";
+  signedIn: boolean;
+  stats: PersonalStats;
+};
+
+export type ArchiveDay = {
+  dateKey: string;
+  puzzleNumber: number;
+  // null = not finished yet
+  result: "won" | "lost" | null;
+};
+
+export type ArchiveResponse = {
+  type: "archive";
+  todayKey: string;
+  signedIn: boolean;
+  days: ArchiveDay[]; // newest first
+  stats: PersonalStats;
+};

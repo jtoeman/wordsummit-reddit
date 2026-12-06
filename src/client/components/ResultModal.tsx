@@ -4,6 +4,8 @@ import type { AttemptResult, Board, ScoredWord } from "../../shared/game/types";
 import type { Phase } from "../../shared/api";
 import { LETTER_VALUES } from "../../shared/game/scoring";
 import { buildResultText } from "../../shared/game/shareText";
+import type { PersonalStats } from "../../shared/game/stats";
+import { StatsBlock } from "./StatsBlock";
 
 type ResultModalProps = {
   phase: Phase;
@@ -13,6 +15,11 @@ type ResultModalProps = {
   board: Board;
   puzzleNumber: number;
   hard: boolean;
+  stats: PersonalStats | null;
+  signedIn: boolean;
+  onOpenArchive: () => void;
+  // Set when this is not today's board.
+  onOpenToday: (() => void) | null;
   onDismiss: () => void;
 };
 
@@ -33,7 +40,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzleNumber, hard, onDismiss }: ResultModalProps) {
+export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzleNumber, hard, stats, signedIn, onOpenArchive, onOpenToday, onDismiss }: ResultModalProps) {
   const [copied, setCopied] = useState(false);
   const won = phase === "won";
   const bestScore = bestAttempt?.score ?? 0;
@@ -132,6 +139,31 @@ export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzl
         >
           {copied ? "Copied!" : "Copy my result"}
         </button>
+
+        {stats && (
+          <div className="border-t border-stone-700 pt-3">
+            <StatsBlock stats={stats} signedIn={signedIn} />
+          </div>
+        )}
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onOpenArchive}
+            className="flex-1 min-h-11 py-2 rounded-lg bg-stone-700 text-stone-100 font-semibold hover:bg-stone-600 transition-colors"
+          >
+            Archive
+          </button>
+          {onOpenToday && (
+            <button
+              type="button"
+              onClick={onOpenToday}
+              className="flex-1 min-h-11 py-2 rounded-lg bg-stone-700 text-stone-100 font-semibold hover:bg-stone-600 transition-colors"
+            >
+              Today's board
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

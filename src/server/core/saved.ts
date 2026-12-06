@@ -1,5 +1,6 @@
 import { context, redis } from "@devvit/web/server";
 import type { AttemptResult } from "../../shared/game/types";
+import type { DayOutcome } from "../../shared/game/stats";
 
 // Per-player, per-day save. Versioned so the shape can change later.
 // Redis key: ws:v1:u:<reddit user id>:d:<YYYY-MM-DD>
@@ -11,6 +12,9 @@ export type SavedDay = {
 };
 
 const dayKey = (userId: string, dateKey: string) => `ws:v1:u:${userId}:d:${dateKey}`;
+// Index of finished days, one hash per player: field = date, value = "1" (won) or "0" (lost).
+// Redis key: ws:v1:u:<reddit user id>:days
+const daysKey = (userId: string) => `ws:v1:u:${userId}:days`;
 const hardKey = (userId: string) => `ws:v1:u:${userId}:hard`;
 
 export function currentUserId(): string | undefined {
@@ -38,4 +42,13 @@ export async function loadHardPref(userId: string): Promise<boolean> {
 
 export async function saveHardPref(userId: string, value: boolean): Promise<void> {
   await redis.set(hardKey(userId), value ? "1" : "0");
+}
+
+export async function recordFinished(userId: string, dateKey: string, won: boolean): Promise<void> {
+  await redis.hSet(daysKey(userId), { [dateKey]: won ? "1" : "0" });
+}
+
+export async function loadFinished(userId: string): Promise<DayOutcome[]> {
+  const all = await redis.hGetAll(daysKey(userId));
+  return Object.entries(all).map(([dateKey, v]) => ({ dateKey, won: v === "1" }));
 }

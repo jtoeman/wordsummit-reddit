@@ -1,10 +1,12 @@
 import { Hono } from "hono";
 import { context, reddit } from "@devvit/web/server";
 import type {
+  ArchiveResponse,
   ErrorResponse,
   HardRequest,
   Phase,
   StateResponse,
+  StatsResponse,
   SubmitRequest,
   SubmitResponse,
 } from "../../shared/api";
@@ -17,8 +19,17 @@ import { scorePath } from "../../shared/game/scoring";
 import { puzzleNumberFor } from "../../shared/game/dates";
 import { BUILD_LABEL } from "../../shared/build";
 import { isValidWord } from "../core/dictionary";
-import { findPuzzle, todayKey } from "../core/puzzles";
-import { currentUserId, loadDay, loadHardPref, saveDay, saveHardPref } from "../core/saved";
+import { findPuzzle, playableDates, todayKey } from "../core/puzzles";
+import { computeStats } from "../../shared/game/stats";
+import {
+  currentUserId,
+  loadDay,
+  loadFinished,
+  loadHardPref,
+  recordFinished,
+  saveDay,
+  saveHardPref,
+} from "../core/saved";
 import type { SavedDay } from "../core/saved";
 
 const MAX_ATTEMPTS = 5;
@@ -61,6 +72,9 @@ api.get("/state", async (c) => {
 
   const phase = phaseOf(saved);
   const attempts = saved?.attempts ?? [];
+
+  // Keep the finished-days index in step with the day saves (covers days finished before it existed).
+  if (userId && phase !== "playing") await recordFinished(userId, dateKey, phase === "won");
 
   return c.json<StateResponse>({
     type: "state",
@@ -163,6 +177,7 @@ api.post("/submit", async (c) => {
     const next: SavedDay = { v: 1, attempts: [...(saved?.attempts ?? []), attempt], hard };
     if (concluded) next.won = won;
     await saveDay(userId, body.dateKey, next);
+    if (concluded) await recordFinished(userId, body.dateKey, won);
   }
 
   return c.json<SubmitResponse>({
@@ -180,4 +195,30 @@ api.post("/hard", async (c) => {
   const userId = currentUserId();
   if (userId && body) await saveHardPref(userId, Boolean(body.value));
   return c.json({ type: "ok" });
+});
+
+api.get("/stats", async (c) => {
+  const userId = currentUserId();
+  const outcomes = userId ? await loadFinished(userId) : [];
+  return c.json<StatsResponse>({
+    type: "stats",
+    signedIn: Boolean(userId),
+    stats: computeStats(outcomes, todayKey()),
+  });
+});
+
+api.get("/archive", async (c) => {
+  const userId = currentUserId();
+  const outcomes = userId ? await loadFinished(userId) : [];
+  const byDate = new Map(outcomes.map((o) => [o.dateKey, o.won]));
+  return c.json<ArchiveResponse>({
+    type: "archive",
+    todayKey: todayKey(),
+    signedIn: Boolean(userId),
+    days: playableDates().map((dateKey) => {
+      const won = byDate.get(dateKey);
+      return { dateKey, puzzleNumber: puzzleNumberFor(dateKey), result: won === undefined ? null : won ? "won" : "lost" };
+    }),
+    stats: computeStats(outcomes, todayKey()),
+  });
 });

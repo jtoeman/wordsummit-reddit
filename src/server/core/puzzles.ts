@@ -32,3 +32,9 @@ export function findPuzzle(dateKey: string): PuzzleLookup {
   if (!snapshot) return { ok: false, message: "That board is not available." };
   return { ok: true, snapshot };
 }
+
+// Every playable day (archive start through today) that has a board, newest first.
+export function playableDates(): string[] {
+  const today = todayKey();
+  return [...snapshots.keys()].filter((d) => d >= ARCHIVE_LAUNCH_DATE && d <= today).sort().reverse();
+}

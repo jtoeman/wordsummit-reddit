@@ -5,3 +5,4 @@ dist
 # Local
 .devvit
 node_modules/.cache
+.cache
