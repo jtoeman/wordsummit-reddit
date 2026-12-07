@@ -33,4 +33,25 @@ Record on a phone (screen recording in the Reddit app). Play an Archive board yo
 
 ## App listing copy
 
-Waiting on section 3 of the submission kit.
+Written from the README (the submission kit's section 3 was not available). Paste each part into the matching field on the app page.
+
+**Name:** Wordsummit
+
+**Tagline (short):** Trace a path. Score the letters. Chase the top score.
+
+**Description:**
+
+Wordsummit is a daily word game that lives in a post. Every day at midnight Eastern there is one new 5 by 5 board with one top-scoring word hidden in it. Tap touching letters to spell words, score points with special tiles, and use the colored, marked tiles to close in on the top score in 5 tries. Everyone in the community plays the same board.
+
+- A new post every day, created automatically, with a pinned comment explaining how to play
+- A feed preview that shows today's board and how many players have finished it
+- A 5-step walkthrough for first-timers, on a sample board so nothing is spoiled
+- A daily leaderboard for your community, locked until you finish so it never gives the answer away
+- Post your result as a comment: your colors and score, never the answer
+- Stats and streaks saved to your Reddit account, plus optional streak flair
+- An Archive of every past board, each with its own leaderboard
+- Hard mode for players who want the top score hidden until the end
+
+Fair by design: the top word is always a common word, every guess is checked on the server, and the answer never reaches your device until you are done.
+
+**For moderators:** Install the app and the daily post appears at midnight Eastern. To post today's board right away, use the moderator menu item "Create today's Wordsummit post". It never makes a duplicate.
