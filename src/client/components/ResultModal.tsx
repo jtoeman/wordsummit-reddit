@@ -8,6 +8,7 @@ import type { PersonalStats } from "../../shared/game/stats";
 import { StatsBlock } from "./StatsBlock";
 import { Leaderboard } from "./Leaderboard";
 import { postResult } from "../lib/api";
+import { MidnightCountdown } from "./MidnightCountdown";
 
 type ResultModalProps = {
   phase: Phase;
@@ -20,6 +21,7 @@ type ResultModalProps = {
   hard: boolean;
   stats: PersonalStats | null;
   signedIn: boolean;
+  isToday: boolean;
   onOpenArchive: () => void;
   // Set when this is not today's board.
   onOpenToday: (() => void) | null;
@@ -43,7 +45,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzleNumber, dateKey, hard, stats, signedIn, onOpenArchive, onOpenToday, onDismiss }: ResultModalProps) {
+export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzleNumber, dateKey, hard, stats, signedIn, isToday, onOpenArchive, onOpenToday, onDismiss }: ResultModalProps) {
   const [copied, setCopied] = useState(false);
   const won = phase === "won";
   const bestScore = bestAttempt?.score ?? 0;
@@ -178,6 +180,8 @@ export function ResultModal({ phase, reveal, bestAttempt, attempts, board, puzzl
         >
           {copied ? "Copied!" : "Copy my result"}
         </button>
+
+        {isToday && <MidnightCountdown />}
 
         <div className="border-t border-stone-700 pt-3">
           <Leaderboard dateKey={dateKey} />

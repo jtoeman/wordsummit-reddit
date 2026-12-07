@@ -252,3 +252,32 @@ test("streak flair is opt-in, and a refusal leaves it off", async () => {
   const off = await (await post("/flair", { enabled: false })).json();
   assert.equal(off.enabled, false);
 });
+
+test("teaser shows the board and progress, never the answer", async () => {
+  const res = await get("/teaser");
+  assert.equal(res.status, 200);
+  const text = await res.text();
+  const body = JSON.parse(text);
+  assert.equal(body.type, "teaser");
+  assert.equal(body.board.length, 5);
+  assert.ok(body.puzzleNumber > 0);
+  assert.equal(typeof body.finishedCount, "number");
+  assert.ok(!text.includes("optimalWord"));
+  assert.ok(!text.includes(`"${target.word}"`));
+  assert.ok(!text.includes('"path"'));
+});
+
+test("walkthrough is remembered once seen", async () => {
+  context.userId = "t2_newbie";
+  context.username = "newbie";
+  const before = await (await get("/state")).json();
+  assert.equal(before.tutorialSeen, false);
+  assert.equal((await post("/tutorial-seen", {})).status, 200);
+  const after = await (await get("/state")).json();
+  assert.equal(after.tutorialSeen, true);
+  context.userId = undefined;
+  const anon = await (await get("/state")).json();
+  assert.equal(anon.tutorialSeen, false);
+  context.userId = "t2_tester";
+  context.username = "tester";
+});

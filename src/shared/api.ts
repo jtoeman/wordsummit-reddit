@@ -24,6 +24,8 @@ export type StateResponse = {
   phase: Phase;
   hintTile: TilePosition | null;
   reveal: ScoredWord | null;
+  // Signed-in players: stored in Redis. Signed out: always false (the client also checks local storage).
+  tutorialSeen: boolean;
 };
 
 export type SubmitRequest = {
@@ -104,4 +106,19 @@ export type FlairResponse = {
   enabled: boolean;
   ok: boolean;
   message: string;
+};
+
+// Small, fast summary for the inline feed preview. Never includes the answer.
+export type TeaserResponse = {
+  type: "teaser";
+  dateKey: string;
+  isToday: boolean;
+  puzzleNumber: number;
+  longDate: string;
+  board: Board;
+  // How many players have finished this board in this community.
+  finishedCount: number;
+  signedIn: boolean;
+  // This player's progress on the board.
+  you: { phase: Phase; triesUsed: number; best: number; currentStreak: number } | null;
 };

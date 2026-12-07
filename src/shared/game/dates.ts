@@ -27,3 +27,25 @@ export function formatLongDate(dateKey: string): string {
 export function postTitleFor(dateKey: string): string {
   return `Wordsummit #${puzzleNumberFor(dateKey)}: ${formatLongDate(dateKey)}`;
 }
+
+// Seconds until the next midnight in New York, when the next board appears.
+export function secondsUntilMidnightET(now: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? "0");
+  const elapsed = (get("hour") % 24) * 3600 + get("minute") * 60 + get("second");
+  return 86400 - elapsed;
+}
+
+export function formatCountdown(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m`;
+  return "less than a minute";
+}

@@ -13,6 +13,7 @@ import type {
   StateResponse,
   StatsResponse,
   SubmitRequest,
+  TeaserResponse,
   SubmitResponse,
 } from "../../shared/api";
 import type { AttemptResult, Path, ScoredWord, TilePosition } from "../../shared/game/types";
@@ -21,7 +22,7 @@ import { isAdjacent } from "../../shared/game/adjacency";
 import { computeFeedback } from "../../shared/game/feedback";
 import { pathToWord } from "../../shared/game/pathToWord";
 import { scorePath } from "../../shared/game/scoring";
-import { puzzleNumberFor } from "../../shared/game/dates";
+import { formatLongDate, puzzleNumberFor } from "../../shared/game/dates";
 import { BUILD_LABEL } from "../../shared/build";
 import { isValidWord } from "../core/dictionary";
 import { findPuzzle, playableDates, todayKey } from "../core/puzzles";
@@ -29,7 +30,7 @@ import { computeStats } from "../../shared/game/stats";
 import { buildResultText } from "../../shared/game/shareText";
 import { findExisting } from "../core/dailyPost";
 import { setStreakFlair } from "../core/flair";
-import { loadLeaderboard, recordScore } from "../core/leaderboard";
+import { finishedCount, loadLeaderboard, recordScore } from "../core/leaderboard";
 import {
   currentUserId,
   loadDay,
@@ -37,11 +38,13 @@ import {
   loadFlairPref,
   loadHardPref,
   loadPostedComment,
+  loadTutorialSeen,
   recordFinished,
   saveDay,
   saveFlairPref,
   saveHardPref,
   savePostedComment,
+  saveTutorialSeen,
 } from "../core/saved";
 import type { SavedDay } from "../core/saved";
 
@@ -85,10 +88,11 @@ api.get("/state", async (c) => {
   const { snapshot } = found;
 
   const userId = currentUserId();
-  const [saved, hardPref, username] = await Promise.all([
+  const [saved, hardPref, username, tutorialSeen] = await Promise.all([
     userId ? loadDay(userId, dateKey) : Promise.resolve(null),
     userId ? loadHardPref(userId) : Promise.resolve(false),
     userId ? reddit.getCurrentUsername() : Promise.resolve(undefined),
+    userId ? loadTutorialSeen(userId) : Promise.resolve(false),
   ]);
 
   const phase = phaseOf(saved);
@@ -119,6 +123,47 @@ api.get("/state", async (c) => {
     phase,
     hintTile: hintFor(attempts.length, snapshot.optimalWord),
     reveal: phase === "playing" ? null : snapshot.optimalWord,
+    tutorialSeen,
+  });
+});
+
+api.post("/tutorial-seen", async (c) => {
+  const userId = currentUserId();
+  if (userId) await saveTutorialSeen(userId);
+  return c.json({ type: "ok" });
+});
+
+// Inline feed preview: the board (no answer), how many finished it, and this player's progress.
+api.get("/teaser", async (c) => {
+  const dateKey = requestedDate(c.req.query("date"));
+  const found = findPuzzle(dateKey);
+  if (!found.ok) return c.json(fail(found.message), 404);
+
+  const userId = currentUserId();
+  const [saved, outcomes, count] = await Promise.all([
+    userId ? loadDay(userId, dateKey) : Promise.resolve(null),
+    userId ? loadFinished(userId) : Promise.resolve([]),
+    finishedCount(dateKey),
+  ]);
+  const attempts = saved?.attempts ?? [];
+
+  return c.json<TeaserResponse>({
+    type: "teaser",
+    dateKey,
+    isToday: dateKey === todayKey(),
+    puzzleNumber: puzzleNumberFor(dateKey),
+    longDate: formatLongDate(dateKey),
+    board: found.snapshot.board,
+    finishedCount: count,
+    signedIn: Boolean(userId),
+    you: userId
+      ? {
+          phase: phaseOf(saved),
+          triesUsed: attempts.length,
+          best: bestScoreOf(attempts),
+          currentStreak: computeStats(outcomes, todayKey()).currentStreak,
+        }
+      : null,
   });
 });
 

@@ -15,7 +15,8 @@
     "test:types": "tsc --build",
     "test:unit": "rolldown tests/stats.test.ts --format esm --platform node -o .cache/tests/stats.test.mjs && node --test .cache/tests/stats.test.mjs",
     "boards": "rolldown scripts/generate-boards.ts --format esm --platform node -o node_modules/.cache/generate-boards.mjs && node node_modules/.cache/generate-boards.mjs",
-    "test:smoke": "vite build -c tests/vite.smoke.config.mjs && node --test .cache/smoke/smoke.mjs"
+    "test:smoke": "vite build -c tests/vite.smoke.config.mjs && node --test .cache/smoke/smoke.mjs",
+    "preview:local": "vite -c tests/vite.preview.config.mjs"
   },
   "engines": {
     "node": ">=24.0.0"

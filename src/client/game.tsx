@@ -7,12 +7,15 @@ import { BoardGrid } from "./components/BoardGrid";
 import { WordBar } from "./components/WordBar";
 import { AttemptHistory } from "./components/AttemptHistory";
 import { HardModeToggle } from "./components/HardModeToggle";
-import { HelpModal } from "./components/HelpModal";
+import { TutorialModal } from "./components/tutorial/TutorialModal";
+import { MidnightCountdown } from "./components/MidnightCountdown";
 import { ResultModal } from "./components/ResultModal";
 import { StatsModal } from "./components/StatsModal";
 import { ArchivePage } from "./components/ArchivePage";
-import { fetchStats } from "./lib/api";
+import { fetchStats, postTutorialSeen } from "./lib/api";
+import { markSeenLocally, seenLocally } from "./tutorial/seen";
 import type { PersonalStats } from "../shared/game/stats";
+import { formatLongDate } from "../shared/game/dates";
 
 type View = { kind: "game"; dateKey?: string } | { kind: "archive" };
 
@@ -44,7 +47,8 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
   const game = useGame(dateKey);
   const { info, board, phase, reveal, attempts } = game;
   const [resultDismissed, setResultDismissed] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
+  // "auto": open by itself on a first play (no saved progress, never seen). "open"/"closed": the player chose.
+  const [tutorial, setTutorial] = useState<"auto" | "open" | "closed">("auto");
   const [statsOpen, setStatsOpen] = useState(false);
   const [stats, setStats] = useState<PersonalStats | null>(null);
   const finishedNow = phase !== "playing";
@@ -80,6 +84,14 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
   }
 
   const finished = finishedNow;
+  const firstPlay = !info.tutorialSeen && attempts.length === 0 && phase === "playing" && !seenLocally();
+  const tutorialOpen = tutorial === "open" || (tutorial === "auto" && firstPlay);
+
+  function closeTutorial() {
+    setTutorial("closed");
+    markSeenLocally();
+    if (info?.signedIn) void postTutorialSeen().catch(() => undefined);
+  }
   const notToday = info.dateKey !== info.todayKey;
   const hideMax = game.hard && !finished;
 
@@ -91,7 +103,7 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
         <div className="flex items-baseline justify-between gap-2">
           <h1 className="text-xl font-bold text-amber-100 tracking-tight leading-tight">Wordsummit</h1>
           <span className="text-stone-200 text-sm whitespace-nowrap">
-            #{info.puzzleNumber} · {info.dateKey}
+            #{info.puzzleNumber} · {formatLongDate(info.dateKey)}
           </span>
         </div>
 
@@ -146,7 +158,7 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setHelpOpen(true)}
+            onClick={() => setTutorial("open")}
             className="min-h-11 px-3 rounded-lg bg-stone-700 text-stone-100 text-sm font-semibold hover:bg-stone-600 transition-colors"
           >
             How to play
@@ -168,6 +180,8 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
             </button>
           </div>
         </div>
+
+        {finished && !notToday && <MidnightCountdown />}
 
         {notToday && (
           <button
@@ -193,6 +207,7 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
           hard={game.hard}
           stats={stats}
           signedIn={info.signedIn}
+          isToday={!notToday}
           onOpenArchive={onOpenArchive}
           onOpenToday={notToday ? () => onOpenDate(info.todayKey) : null}
           onDismiss={() => setResultDismissed(true)}
@@ -201,7 +216,7 @@ const GameView = ({ dateKey, onOpenArchive, onOpenDate }: GameViewProps) => {
 
       {statsOpen && <StatsModal onDismiss={() => setStatsOpen(false)} />}
 
-      {helpOpen && <HelpModal onDismiss={() => setHelpOpen(false)} />}
+      {tutorialOpen && <TutorialModal onClose={closeTutorial} />}
     </div>
   );
 };

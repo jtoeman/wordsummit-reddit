@@ -9,6 +9,7 @@ import type {
   StatsResponse,
   SubmitRequest,
   SubmitResponse,
+  TeaserResponse,
 } from "../../shared/api";
 
 async function readJson<T>(res: Response): Promise<T> {
@@ -71,4 +72,12 @@ export async function postFlair(enabled: boolean): Promise<FlairResponse> {
     body: JSON.stringify({ enabled }),
   });
   return readJson<FlairResponse>(res);
+}
+
+export async function fetchTeaser(): Promise<TeaserResponse> {
+  return readJson<TeaserResponse>(await fetch("/api/teaser"));
+}
+
+export async function postTutorialSeen(): Promise<void> {
+  await fetch("/api/tutorial-seen", { method: "POST" });
 }

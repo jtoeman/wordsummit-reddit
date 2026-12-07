@@ -33,11 +33,12 @@ Redis is per installation (per subreddit). No personal data beyond the Reddit us
 | `ws:v1:u:<userId>:days` | Hash of finished days: field is the date, value is `"1"` (won) or `"0"` (lost). Stats and streaks are computed from it. | Step 2 |
 | `ws:v1:u:<userId>:flair` | `"1"` or `"0"`, whether the player opted in to their streak as flair | Step 4 |
 | `ws:v1:lb:<YYYY-MM-DD>` | Sorted set, one per day. Member is the Reddit username. Score packs best score, tries and finish time. Only finished players are added. | Step 4 |
+| `ws:v1:u:<userId>:tut` | `"1"` once the player has finished or skipped the walkthrough | Step 5 |
 | `ws:v1:posted:<YYYY-MM-DD>` | Hash of user id to the id of the result comment they posted, so nobody posts twice | Step 4 |
 | `ws:v1:post:<YYYY-MM-DD>` | Id of the app's post for that day | Step 3 |
 | `ws:v1:postlock:<YYYY-MM-DD>` | Counter so two overlapping runs never both create a day's post | Step 3 |
 
-Signed-out players can play, but nothing is saved for them.
+Signed-out players can play, but nothing is saved for them on the server. The only thing kept on the device is whether they have seen the walkthrough (local storage, when the Reddit frame allows it).
 
 ## Where the puzzle data lives
 
@@ -52,3 +53,11 @@ A scheduled task (`daily-post` in `devvit.json`) runs every hour on the hour. Th
 - **Leaderboard:** best score per player per day, ties broken by fewer tries, then the earlier finish. Top 10 and the player's own rank show on the end screen. A player can only see it after finishing that board, because the top score would hint at the answer. Archive boards have their own leaderboards.
 - **Post my result:** adds a comment from the player's own account on that day's post (`runAs: 'USER'`, permission `SUBMIT_COMMENT`). The text is built on the server from the player's saved attempts: `Wordsummit #n`, tries, score vs. max, the emoji grid, no answer, no link. If Reddit would post it as the app instead, the comment is deleted and the client copies the result instead.
 - **Streak flair:** opt-in toggle in Stats. Sets flair like `🔥 12` in the community where the app is installed, and updates it whenever the player finishes a board.
+
+## First-time experience and polish (Step 5)
+
+- **Walkthrough:** 5 steps (the goal, trace a path, score it, read the tiles, hints and Hard mode). It uses a fixed sample board, never today's. It opens by itself on a player's first board, has a Skip button on every step, and reopens from "How to play". Copy is rewritten so it names no other games.
+- **Feed preview** (`splash.html`, inline): today's board (letters and special tiles, never the answer), how many players have finished it, the player's own progress or streak, and one button: "Play today's board", "Keep playing", or "See results and leaderboard". Data comes from `/api/teaser`.
+- **End screen:** win or loss, the top word and its breakdown, your score vs. the top score, Post my result, Copy my result, a countdown to the next board at midnight ET, the leaderboard, and your stats.
+- **Checked** at 375 and 430 px wide, on desktop, and with the device in light and dark mode (the app keeps its own dark colors in both). No sideways scroll, no player-facing text under 12 px, and every button is at least 44 px tall.
+- **Local layout preview:** `npm run preview:local` serves the real client and the real `/api` routes with Reddit and Redis stubbed, at http://localhost:5199/splash.html and /game.html.

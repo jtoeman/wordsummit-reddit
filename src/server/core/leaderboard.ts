@@ -56,3 +56,8 @@ export async function loadLeaderboard(dateKey: string, username: string | null):
   }
   return { type: "leaderboard", dateKey, locked: false, total, entries, you };
 }
+
+// How many players have finished this board in this community.
+export async function finishedCount(dateKey: string): Promise<number> {
+  return redis.zCard(lbKey(dateKey));
+}

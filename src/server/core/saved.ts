@@ -18,6 +18,7 @@ const daysKey = (userId: string) => `ws:v1:u:${userId}:days`;
 const flairKey = (userId: string) => `ws:v1:u:${userId}:flair`;
 const postedKey = (dateKey: string) => `ws:v1:posted:${dateKey}`;
 const hardKey = (userId: string) => `ws:v1:u:${userId}:hard`;
+const tutorialKey = (userId: string) => `ws:v1:u:${userId}:tut`;
 
 export function currentUserId(): string | undefined {
   return context.userId;
@@ -70,4 +71,13 @@ export async function loadPostedComment(userId: string, dateKey: string): Promis
 
 export async function savePostedComment(userId: string, dateKey: string, commentId: string): Promise<void> {
   await redis.hSet(postedKey(dateKey), { [userId]: commentId });
+}
+
+// Redis key: ws:v1:u:<reddit user id>:tut, "1" once the player has seen or skipped the walkthrough
+export async function loadTutorialSeen(userId: string): Promise<boolean> {
+  return (await redis.get(tutorialKey(userId))) === "1";
+}
+
+export async function saveTutorialSeen(userId: string): Promise<void> {
+  await redis.set(tutorialKey(userId), "1");
 }
